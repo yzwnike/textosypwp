@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resumen y presentación | Neuronas, Glía y Estructura del SN</title>
+  <style>
+    :root{
+      --bg:#0f172a; --fg:#e5e7eb; --muted:#94a3b8; --accent:#22c55e; --card:#111827; --link:#60a5fa;
+      --maxw: 1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font:16px/1.6 system-ui,Segoe UI,Roboto,Helvetica,Arial; color:var(--fg);
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(96,165,250,.08), transparent 40%),
+                  radial-gradient(900px 500px at 90% 20%, rgba(34,197,94,.08), transparent 40%),
+                  linear-gradient(180deg,#0b1224,#0f172a 35%,#0b1224);
+      background-size: 200% 200%, 200% 200%, 100% 100%;
+      animation: bg-pan 28s ease-in-out infinite;
+    }
+    .deck{max-width:var(--maxw); margin:0 auto; padding:0 16px;}
+    header, footer{position:fixed; left:0; right:0; padding:10px 16px; background:rgba(2,6,23,.6); backdrop-filter: blur(6px);}
+    header{top:0; border-bottom:1px solid rgba(148,163,184,.2)}
+    footer{bottom:0; display:flex; gap:12px; align-items:center; justify-content:space-between; border-top:1px solid rgba(148,163,184,.2)}
+    header h1{font-size:16px; margin:0; font-weight:600}
+    header .meta{font-size:12px; color:var(--muted)}
+    .slides{margin:74px auto 74px;}
+
+    .slide{
+      display:none; position:relative; overflow:hidden; padding:28px;
+      background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));
+      border:1px solid rgba(148,163,184,.12); border-radius:14px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s ease;
+    }
+    .slide::before{
+      content:""; position:absolute; inset:-3px; pointer-events:none; border-radius:16px;
+      background: conic-gradient(from 0deg at 50% 50%, rgba(34,197,94,.4), rgba(59,130,246,.4), rgba(34,197,94,.4));
+      filter: blur(22px); opacity:.07; animation: spin 16s linear infinite;
+    }
+    .slide.active{display:block}
+    .slide.active.enter{animation: slideFadeIn 700ms cubic-bezier(.2,.8,.2,1) both}
+
+    h2{margin:.2em 0 .6em; font-size:32px}
+    h3{margin:1em 0 .4em; font-size:22px; color:#cbd5e1}
+    .slide.enter h2{animation: titlePop 620ms cubic-bezier(.2,.9,.2,1) both}
+    .slide.enter h3{animation: fadeInUp 520ms ease-out .08s both}
+
+    ul{margin:.2em 0 .9em 1.2em}
+    li{margin:.25em 0}
+    .slide.enter li{opacity:0; transform:translateY(6px)}
+    .slide.enter li{animation: fadeInUp .5s ease-out forwards}
+    .slide.enter li:nth-child(1){animation-delay:.05s}
+    .slide.enter li:nth-child(2){animation-delay:.10s}
+    .slide.enter li:nth-child(3){animation-delay:.15s}
+    .slide.enter li:nth-child(4){animation-delay:.20s}
+    .slide.enter li:nth-child(5){animation-delay:.25s}
+    .slide.enter li:nth-child(6){animation-delay:.30s}
+    .slide.enter li:nth-child(7){animation-delay:.35s}
+    .slide.enter li:nth-child(8){animation-delay:.40s}
+    .slide.enter li:nth-child(9){animation-delay:.45s}
+    .slide.enter li:nth-child(10){animation-delay:.50s}
+    .slide.enter li:nth-child(11){animation-delay:.55s}
+    .slide.enter li:nth-child(12){animation-delay:.60s}
+
+    .toc a{display:block; padding:10px 12px; margin:6px 0; color:var(--fg); text-decoration:none; border:1px solid rgba(148,163,184,.15); border-radius:10px; background:rgba(2,6,23,.35);
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,.15) inset, 0 1px 0 rgba(255,255,255,.03);
+    }
+    .toc a:hover{border-color:rgba(96,165,250,.5); background:rgba(30,64,175,.25); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,.25)}
+
+    .kbd{padding:2px 6px; border:1px solid rgba(148,163,184,.35); border-bottom-width:2px; border-radius:6px; background:rgba(15,23,42,.6); color:#cbd5e1; font:12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas}
+    .controls{display:flex; gap:8px; align-items:center}
+    button{all:unset; cursor:pointer; padding:10px 14px; border:1px solid rgba(148,163,184,.25); border-radius:10px; background:linear-gradient(180deg, rgba(2,6,23,.6), rgba(2,6,23,.45));
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; box-shadow: 0 6px 18px rgba(0,0,0,.25);
+    }
+    button:hover{border-color:rgba(34,197,94,.6); transform: translateY(-1px); box-shadow: 0 10px 26px rgba(0,0,0,.28)}
+    button:active{transform: translateY(0)}
+
+    .progress{height:6px; flex:1; background:rgba(148,163,184,.2); border-radius:999px; overflow:hidden}
+    .progress > span{display:block; height:100%; background:linear-gradient(90deg,#22c55e,#3b82f6); width:0%; transition: width .45s cubic-bezier(.2,.8,.2,1)}
+
+    a{color:var(--link)}
+    .small{font-size:12px; color:var(--muted)}
+
+    .grid{display:grid; grid-template-columns:1fr; gap:14px}
+    @media (min-width:900px){.grid.cols-2{grid-template-columns:1fr 1fr}}
+
+    figure{margin:0; border:1px solid rgba(148,163,184,.14); border-radius:10px; overflow:hidden; background:rgba(2,6,23,.35);
+      transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+    }
+    figure:hover{transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,0,0,.35); border-color: rgba(96,165,250,.35)}
+    figcaption{font-size:12px; color:var(--muted); padding:6px 10px; border-top:1px solid rgba(148,163,184,.12)}
+    .pdf-embed{width:100%; height:360px; border:0;}
+    canvas.pdf-page{width:100%; height:auto; display:block; background:#0b1224}
+    .note{font-size:13px; color:#a3b2c7}
+
+    /* Skill map styles */
+    .skillmap{margin:40px auto 84px;}
+    .skillmap h2{font-size:30px; margin:.2em 0 .5em}
+    .map-toolbar{display:flex; gap:10px; align-items:center; justify-content:space-between; margin:8px 0 12px}
+.map-viewport{position:relative; height:70vh; border:1px solid rgba(148,163,184,.18); border-radius:14px; overflow:auto; background:
+      linear-gradient(90deg, rgba(148,163,184,.08) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(0deg, rgba(148,163,184,.08) 1px, transparent 1px) 0 0/40px 40px,
+      radial-gradient(240px 140px at 30% 10%, rgba(96,165,250,.05), transparent 60%);
+      box-shadow: inset 0 8px 20px rgba(0,0,0,.25);
+      scrollbar-width: none;
+    }
+    .map-viewport::-webkit-scrollbar{width:0;height:0}
+    .map-space{position:relative; width:1600px; height:1000px}
+    .map-back{position:absolute; top:10px; left:10px; z-index:3; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:999px; border:1px solid rgba(148,163,184,.4); background:rgba(2,6,23,.6); color:#cbd5e1; cursor:pointer; box-shadow:0 10px 20px rgba(0,0,0,.35);}
+    .map-back:hover{border-color:rgba(96,165,250,.8); transform: translateY(-1px);}
+    .map-back svg{width:18px; height:18px}
+.map-canvas{position:relative; z-index:1; width:100%; height:100%; margin:0;}
+.node{position:absolute; width:240px; color:var(--fg); background:linear-gradient(180deg, rgba(2,6,23,.7), rgba(2,6,23,.5));
+      border:1px solid rgba(148,163,184,.22); border-radius:12px; box-shadow:0 10px 26px rgba(0,0,0,.28);
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; backdrop-filter: blur(3px);
+      z-index:1;
+    }
+    .node:hover, .node:focus-within{transform: translateY(-2px) scale(1.02); border-color: rgba(96,165,250,.45); box-shadow: 0 16px 36px rgba(0,0,0,.35); z-index:10}
+    .node .title{padding:10px 12px; font-weight:700; font-size:16px; border-bottom:1px solid rgba(148,163,184,.15); background:linear-gradient(90deg, rgba(34,197,94,.2), rgba(59,130,246,.15));}
+    .node .content{position:relative; padding:10px 12px; font-size:14px; color:#cbd5e1; max-height:0; overflow:hidden; opacity:.0; transition:max-height .4s ease, opacity .3s ease}
+    .node:hover .content, .node:focus-within .content{max-height:280px; opacity:1}
+    .node ul{margin:.2em 0 .6em 1em}
+.connector{position:absolute; left:0; top:0; width:1600px; height:1000px; z-index:0; pointer-events:none}
+    .connector path{stroke:url(#glow); stroke-width:2; fill:none; stroke-dasharray:6 10; animation: dash 14s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-1000}}
+    svg defs linearGradient#glow stop:first-child{stop-color:#22c55e}
+    svg defs linearGradient#glow stop:last-child{stop-color:#3b82f6}
+
+    @keyframes slideFadeIn{from{opacity:0; transform: translateY(10px) scale(.98)} to{opacity:1; transform:none}}
+    @keyframes fadeInUp{from{opacity:0; transform: translateY(8px)} to{opacity:1; transform:none}}
+    @keyframes titlePop{0%{opacity:0; transform: translateY(8px) scale(.98)} 60%{opacity:1; transform: translateY(0) scale(1.02)} 100%{transform: none}}
+    @keyframes spin{to{transform: rotate(360deg)}}
+    @keyframes bg-pan{0%{background-position: 0% 0%, 100% 0%, 0 0} 50%{background-position: 100% 100%, 0% 100%, 0 0} 100%{background-position: 0% 0%, 100% 0%, 0 0}}
+
+    @media print{
+      header, footer{display:none}
+      .slide{display:block; page-break-after:always; box-shadow:none; border:none; background:none}
+      body{background:white; color:black}
+      .pdf-embed, canvas.pdf-page{height:300px}
+    }
+    @media (prefers-reduced-motion: reduce){
+      *{animation:none !important; transition:none !important}
+    }
+  </style>
+  <!-- Carga opcional de PDF.js para renderizar páginas como imágenes en las diapositivas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.js" integrity="sha512-3p5H6tEoH0e1kRr7a8lP8o2K+P5CwF7qU1z9qvZr4u3a1vQe3yJwI7hLwZ2g3V8QbqkZbV+8C5k0+2A7H0c37g==" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header>
+    <div class="deck">
+      <h1>Neuronas, Glía y Estructura del Sistema Nervioso — Resumen y presentación</h1>
+      <div class="meta"><strong>Nico Vehi</strong> · GRUPO 1 · 17/10/2025</div>
+      <div class="meta">Fuentes: Atlas de Histología (Universidad de Vigo, CC BY-NC-SA), Material UOC Psicobiología, Tema 2 Fisiología I</div>
+    </div>
+  </header>
+
+  <main class="deck">
+    <div id="slides" class="slides">
+      <!-- 0: Portada -->
+      <section class="slide active" data-title="Portada">
+        <h2>Presentación</h2>
+        <ul>
+          <li>Objetivo: elaborar resúmenes-esquema detallados con apoyo visual extraído de los propios PDFs.</li>
+          <li>Bloques: Neurona (morfología, tipos, sinapsis, plasticidad), Neuroglía (tipos/funciones), Bases anatómicas del SN.</li>
+          <li>Navegación: ← → o clic en TOC. Impresión: Ctrl/Cmd+P (diseño optimizado para PDF).</li>
+        </ul>
+        <h3>Índice</h3>
+        <div class="toc">
+          <a href="#1">1 · Atlas de Histología: Neurona — Introducción</a>
+          <a href="#2">2 · Atlas: Morfología — Soma, dendritas, axón</a>
+          <a href="#3">3 · Atlas: Tipos neuronales — morfo/función/diana/NT</a>
+          <a href="#4">4 · Atlas: Sinapsis químicas — topologías y tipo I/II</a>
+          <a href="#5">5 · Atlas: Plasticidad sináptica y neurotransmisores</a>
+          <a href="#6">6 · Atlas: Sinapsis eléctricas y excitabilidad</a>
+          <a href="#7">7 · Atlas: Desarrollo axonal/dendrítico y plasticidad</a>
+          <a href="#8">8 · UOC: Morfología neuronal — uni/bi/multipolar</a>
+          <a href="#9">9 · UOC: Funcional — sensoriales, motoras, interneuronas</a>
+          <a href="#10">10 · UOC: Glía — visión general</a>
+          <a href="#11">11 · UOC: Astrocitos</a>
+          <a href="#12">12 · UOC: Microglía</a>
+          <a href="#13">13 · UOC: Oligodendrocitos y Schwann</a>
+          <a href="#14">14 · Tema 2: Bases anatómicas y organización SN</a>
+          <a href="#15">15 · Tema 2: Referencias anatómicas y planos</a>
+          <a href="#16">16 · Tema 2: Neurona — organelos y citoesqueleto</a>
+          <a href="#17">17 · Tema 2: Axón — transporte y sinapsis</a>
+          <a href="#18">18 · Tema 2: Dendritas y clasificación avanzada</a>
+          <a href="#19">19 · Tema 2: Glía ampliada y otras células</a>
+          <a href="#20">20 · Bibliografía</a>
+          <a href="#map">● Esquema interactivo (árbol)</a>
+        </div>
+        <p class="small">Nota: Las figuras se incrustan desde los PDFs locales; si no cargan como imagen, se muestran incrustadas como página PDF.</p>
+      </section>
+
+      <!-- Bloque 1: LECTURA1_neuronas_alumnos.pdf (Atlas Univ. Vigo) -->
+      <section class="slide" data-title="Atlas · Introducción" id="1">
+        <h2>Atlas (Univ. Vigo) — Neurona: Introducción</h2>
+        <div class="grid cols-2">
+          <div>
+            <ul>
+              <li>Neuronas + glía constituyen SNC y SNP; posibilitan comunicación con el exterior e interior corporal.</li>
+              <li>Funciones neuronales: recepción, integración y emisión de información mediante mecanismos químicos y eléctricos de membrana.</li>
+              <li>Organización en circuitos a través de sinapsis; especialización neuromuscular en placas motoras.</li>
+              <li>Dominio celular: dendritas (entrada), soma/pericarion (integración), axón (salida y propagación).</li>
+              <li>Escala y distribución: ~86.000 millones en encéfalo humano; cerebelo (≈70.000 M), corteza (≈15.000 M).</li>
+            </ul>
+            <p class="small">Cita: Herculano-Houzel (2009) — números estimados de neuronas por región.</p>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA1_neuronas_alumnos.pdf#page=2&zoom=125" type="application/pdf"></object>
+            <figcaption>Atlas: Vista impregnación Golgi (corteza/hipocampo) — Sólo una fracción de neuronas se tiñe.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Atlas · Morfología" id="2">
+        <h2>Atlas — Morfología: Soma, dendritas y axón</h2>
+        <div class="grid cols-2">
+          <div>
+            <h3>Soma</h3>
+            <ul>
+              <li>Forma variable: piramidal, esférica, estrellada, fusiforme, en cesta; tamaño medio ≈20 μm.</li>
+              <li>Orgánulos: núcleo central, RER/REL, Golgi, mitocondrias, endosomas, citoesqueleto.</li>
+              <li>Origen de neuritas: de soma surgen dendritas principales y axón.</li>
+            </ul>
+            <h3>Dendritas</h3>
+            <ul>
+              <li>Principal elemento de recepción; “árbol dendrítico” define integración espacial/temporal.</li>
+              <li>Espinas dendríticas: especializaciones postsinápticas; neuronas espinosas vs lisas.</li>
+              <li>Contenido: mitocondrias, RE, cuerpos multivesiculares, endosomas, microtúbulos, filamentos intermedios y de actina.</li>
+            </ul>
+            <h3>Axón</h3>
+            <ul>
+              <li>Parte del cono axónico; diámetro afila; longitud mm–m; colaterales y botones sinápticos.</li>
+              <li>Integra y transmite; no es pasivo: procesamiento/integración axónica.</li>
+              <li>Transporte axonal: anterógrado/retrógrado de orgánulos (p. ej., mitocondrias); mayor flujo anterógrado; concentración en nódulos de Ranvier y sinapsis.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA1_neuronas_alumnos.pdf#page=3&zoom=140" type="application/pdf"></object>
+            <figcaption>Atlas: Compartimentos neuronales y ejemplos de morfologías.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Atlas · Tipos neuronales" id="3">
+        <h2>Atlas — Tipos neuronales: criterios</h2>
+        <div class="grid cols-2">
+          <div>
+            <h3>Por función</h3>
+            <ul>
+              <li>Inhibidoras locales o de largo alcance; excitadoras locales o de proyección; neuromoduladoras.</li>
+            </ul>
+            <h3>Por morfología</h3>
+            <ul>
+              <li>Número de neuritas: unipolares/pseudounipolares, bipolares, multipolares (mayoría en encéfalo).</li>
+              <li>Subtipos por soma/árbol: piramidales, estrelladas, candelabro; espinosas vs no espinosas.</li>
+            </ul>
+            <h3>Por diana y conexiones</h3>
+            <ul>
+              <li>Sensoriales primarias, motoneuronas, interneuronas, neuronas de proyección (largas distancias).</li>
+            </ul>
+            <h3>Por neurotransmisor</h3>
+            <ul>
+              <li>Colinérgicas, dopaminérgicas, GABAérgicas, glutamatérgicas, glicinérgicas, etc.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA1_neuronas_alumnos.pdf#page=5&zoom=150" type="application/pdf"></object>
+            <figcaption>Atlas: Repertorio de morfologías en distintas regiones del SNC.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Atlas · Sinapsis químicas" id="4">
+        <h2>Atlas — Sinapsis químicas: topologías y tipo I/II</h2>
+        <div class="grid cols-2">
+          <div>
+            <h3>Secuencia básica</h3>
+            <ul>
+              <li>PA llega a terminal → exocitosis vesicular → NT difunde hendidura (20–30 nm) → receptores postsinápticos → señalización/cambio potencial.</li>
+            </ul>
+            <h3>Topologías</h3>
+            <ul>
+              <li>Axo-dendríticas, axo-espinosas, axo-somáticas, axo-axónicas, dendro-dendríticas, autapsis; placa motora en músculo.</li>
+            </ul>
+            <h3>Tipo I vs II (EM)</h3>
+            <ul>
+              <li>Tipo I (asimétricas): densidad postsináptica prominente; típicamente excitadoras.</li>
+              <li>Tipo II (simétricas): densidades similares; frecuentemente inhibitorias; sobre soma/árbol proximal.</li>
+            </ul>
+            <h3>Conectividad masiva</h3>
+            <ul>
+              <li>≈10.000 sinapsis recibidas y ≈1.000 emitidas por neurona (promedio); 10^14–10^15 contactos en encéfalo humano.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA1_neuronas_alumnos.pdf#page=6&zoom=140" type="application/pdf"></object>
+            <figcaption>Atlas: Sinapsis químicas — esquemas y micrografías (tipo I/II).</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Atlas · Plasticidad y NT" id="5">
+        <h2>Atlas — Plasticidad sináptica y neurotransmisores</h2>
+        <div class="grid cols-2">
+          <div>
+            <h3>Plasticidad</h3>
+            <ul>
+              <li>Cambios en tamaño pre/post, número de vesículas y receptores, geometría de membrana sináptica.</li>
+              <li>LTP/LTD: fortalecimiento o debilitamiento persistente dependiente de actividad; base de aprendizaje y memoria (redes, no sinapsis aisladas).</li>
+            </ul>
+            <h3>Neurotransmisores</h3>
+            <ul>
+              <li>Aminoácidos: glutamato, GABA, aspartato.</li>
+              <li>Monoaminas: dopamina, serotonina, adrenalina.</li>
+              <li>Péptidos: somatostatina, NPY, sustancia P.</li>
+              <li>Otros: acetilcolina, adenosina, taurina.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA1_neuronas_alumnos.pdf#page=8&zoom=140" type="application/pdf"></object>
+            <figcaption>Atlas: Sinapsis química vs eléctrica — esquema comparativo.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Atlas · Eléctricas y excitabilidad" id="6">
+        <h2>Atlas — Sinapsis eléctricas y excitabilidad</h2>
+        <ul>
+          <li>Eléctricas: uniones en hendidura con conexones; difusión iónica y de segundos mensajeros; bidireccionales; muy rápidas; coordinación de poblaciones (p. ej., reflejos vestíbulo-oculares).</li>
+          <li>Potencial de membrana: gradientes iónicos (Na+, K+, Cl−, Ca2+); reposo ≈−70 mV mantenido por bombas; neurotransmisores inducen despolarización o hiperpolarización.</li>
+          <li>Integración en dendritas/soma → segmento inicial genera PA → propagación por árbol axónico → liberación de NT.</li>
+        </ul>
+      </section>
+
+      <section class="slide" data-title="Atlas · Desarrollo y plasticidad estructural" id="7">
+        <h2>Atlas — Desarrollo axonal/dendrítico y plasticidad</h2>
+        <div class="grid cols-2">
+          <div>
+            <h3>Axón</h3>
+            <ul>
+              <li>Origen en soma o dendrita primaria; cono de crecimiento con filopodios/lamelipodios (actina) explora señales atrayentes/repelentes.</li>
+              <li>Elección de ruta por estabilización/desestabilización de podios; ramificación por división del cono o intersticial.</li>
+            </ul>
+            <h3>Dendritas y espinas</h3>
+            <ul>
+              <li>Ramificación compleja; espinogénesis dependiente de filopodios/actina.</li>
+            </ul>
+            <h3>Poda y plasticidad adulta</h3>
+            <ul>
+              <li>Sobreproducción inicial seguida de “tala” selectiva (p. ej., unión neuromuscular).</li>
+              <li>En adultos, cambios inducidos por experiencia/patología en dendritas, espinas y axones.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA1_neuronas_alumnos.pdf#page=9&zoom=130" type="application/pdf"></object>
+            <figcaption>Atlas: Desarrollo y reorganización estructural.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Bloque 2: Morfología SN y Neuroglía (UOC) -->
+      <section class="slide" data-title="UOC · Morfología neuronal" id="8">
+        <h2>UOC — Morfología de las neuronas</h2>
+        <div class="grid cols-2">
+          <div>
+            <h3>Unipolares y pseudounipolares</h3>
+            <ul>
+              <li>Una sola prolongación desde soma; en mamíferos, forma en T (pseudounipolar) predominante sensorial.</li>
+              <li>Una rama funciona como axón; las demás, como dendritas receptoras.</li>
+            </ul>
+            <h3>Bipolares</h3>
+            <ul>
+              <li>Dos prolongaciones; identificación de axón vs dendrita puede requerir criterio funcional.</li>
+              <li>Frecuentes en sistemas sensoriales (retina).</li>
+            </ul>
+            <h3>Multipolares</h3>
+            <ul>
+              <li>Más comunes en vertebrados; axón + múltiples dendritas.</li>
+              <li>Golgi I: axón largo (piramidales de corteza, Purkinje en cerebelo). Golgi II: axón corto (circuitos locales).</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA2_moforlogíayglía.pdf#page=2&zoom=140" type="application/pdf"></object>
+            <figcaption>UOC: Esquemas de neurona unipolar, pseudounipolar y bipolar.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="UOC · Función" id="9">
+        <h2>UOC — Clasificación funcional</h2>
+        <div class="grid cols-2">
+          <div>
+            <ul>
+              <li>Sensoriales: aferentes al SNC desde periferia; típicamente pseudounipolares.</li>
+              <li>Motoras: eferentes a músculo/glándulas desde SNC; suelen ser multipolares Golgi I.</li>
+              <li>Interneuronas: mayoría; procesamiento local y transferencia intra-SNC.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA2_moforlogíayglía.pdf#page=4&zoom=150" type="application/pdf"></object>
+            <figcaption>UOC: Aferencias y eferencias al/desde el SNC.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="UOC · Glía: visión general" id="10">
+        <h2>UOC — Glía: tipos y funciones</h2>
+        <ul>
+          <li>Otras células del SN además de neuronas; relación 4–10× más abundantes que neuronas.</li>
+          <li>SNC: astrocitos, microglía, oligodendrocitos. SNP: células de Schwann.</li>
+          <li>Funciones: soporte estructural y metabólico, aislamiento, homeostasis del microambiente, reparación, mielinización.</li>
+        </ul>
+      </section>
+
+      <section class="slide" data-title="UOC · Astrocitos" id="11">
+        <h2>UOC — Astrocitos</h2>
+        <div class="grid cols-2">
+          <div>
+            <ul>
+              <li>Más abundantes; morfología estrellada; múltiples prolongaciones.</li>
+              <li>Soporte físico y separación/aislamiento para evitar mezcla de señales.</li>
+              <li>Captación/almacenaje de neurotransmisores; regulación de K+ extracelular.</li>
+              <li>Reparación: gliosis, proliferación, fagocitosis de restos; liberación de factores de crecimiento.</li>
+              <li>Metabólico/vascular: pies perivasculares conectan con capilares y membranas neuronales.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA2_moforlogíayglía.pdf#page=6&zoom=150" type="application/pdf"></object>
+            <figcaption>UOC: Astroglía y pies terminales rodeando capilares.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="UOC · Microglía" id="12">
+        <h2>UOC — Microglía</h2>
+        <div class="grid cols-2">
+          <div>
+            <ul>
+              <li>Pequeñas; ubicuas en SNC.</li>
+              <li>Funciones: fagocitosis de desechos, defensa frente a patógenos, mediación de inflamación tras lesión.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA2_moforlogíayglía.pdf#page=7&zoom=150" type="application/pdf"></object>
+            <figcaption>UOC: Microglía — esquema.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="UOC · Oligodendrocitos y Schwann" id="13">
+        <h2>UOC — Oligodendrocitos (SNC) y células de Schwann (SNP)</h2>
+        <div class="grid cols-2">
+          <div>
+            <ul>
+              <li>Oligodendrocitos: forman vainas de mielina; un oligodendrocito puede mielinizar múltiples axones/segmentos (≈20–60).</li>
+              <li>Protegen axones no mielinizados; relevancia clínica: esclerosis múltiple (desmielinización autoinmune).</li>
+              <li>Schwann: en SNP, cada célula mieliniza un segmento de un axón; también fagocitan y apoyan regeneración periférica.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="LECTURA2_moforlogíayglía.pdf#page=8&zoom=140" type="application/pdf"></object>
+            <figcaption>UOC: Mielinización en SNC vs SNP; nódulos de Ranvier.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Bloque 3: Tema 2 Estructura del SN (PPT) -->
+      <section class="slide" data-title="Tema 2 · Organización" id="15">
+        <h2>Tema 2 — Bases anatómicas y organización del SN</h2>
+        <div class="grid cols-2">
+          <div>
+            <ul>
+              <li>SNC: encéfalo (telencéfalo, diencéfalo, tronco encefálico, cerebelo) y médula espinal.</li>
+              <li>SNP: nervios y ganglios fuera del SNC; conecta SNC con miembros y órganos.</li>
+              <li>Subdivisiones SNP: somático (voluntario) y autónomo (simpático/parasimpático).</li>
+              <li>Datos: 12 pares craneales; 31 pares espinales; sin protección ósea/BHE → mayor vulnerabilidad a toxinas/trauma.</li>
+              <li>Rol Schwann en SNP: guía crecimiento axonal y regeneración tras lesión.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="T2.pdf#page=5&zoom=135" type="application/pdf"></object>
+            <figcaption>Tema 2: Organización general del SNC/SNP.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Tema 2 · Referencias anatómicas" id="16">
+        <h2>Tema 2 — Referencias anatómicas y planos</h2>
+        <div class="grid cols-2">
+          <div>
+            <ul>
+              <li>Direcciones: anterior/rostral vs posterior/caudal; dorsal vs ventral; superior vs inferior; lateral vs medial; ipsilateral vs contralateral.</li>
+              <li>Planos de corte: sagital, coronal, horizontal (axial); ejes rostro-caudal (neuroeje) y dorso-ventral.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="T2.pdf#page=10&zoom=145" type="application/pdf"></object>
+            <figcaption>Tema 2: Orientación en encéfalo y ejemplos de cortes en neuroimagen.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Tema 2 · Neurona: organelos y citoesqueleto" id="17">
+        <h2>Tema 2 — Neurona: organelos y citoesqueleto</h2>
+        <div class="grid cols-2">
+          <div>
+            <h3>Soma y organelos</h3>
+            <ul>
+              <li>RER con ribosomas: síntesis proteica (tinción de Nissl).</li>
+              <li>REL: fosfolípidos y regulación de Ca2+; aparato de Golgi.</li>
+              <li>Mitocondrias: respiración y ATP (crestas y matriz).</li>
+            </ul>
+            <h3>Citoesqueleto</h3>
+            <ul>
+              <li>Microtúbulos (≈25 nm): tubulina; forma y transporte intracelular; abundantes en neuritas.</li>
+              <li>Neurofilamentos (≈10 nm): filamentos intermedios; rigidez y organización; abundantes en axones; envoltura nuclear.</li>
+              <li>Microfilamentos (≈5–7 nm): actina; contráctiles; endo/exocitosis, citocinesis; crecimiento/regeneración de neuritas.</li>
+              <li>Patología: ovillos neurofibrilares (EA) implican citoesqueleto.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="T2.pdf#page=22&zoom=150" type="application/pdf"></object>
+            <figcaption>Tema 2: Citoesqueleto — microtúbulos, filamentos intermedios y de actina.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Tema 2 · Axón: transporte y sinapsis" id="18">
+        <h2>Tema 2 — Axón: transporte y sinapsis</h2>
+        <div class="grid cols-2">
+          <div>
+            <ul>
+              <li>Cono axónico (axon hillock); membrana con composición distinta; abundantes mitocondrias y vesículas sinápticas.</li>
+              <li>Transporte axoplásmico: lento (1–10 mm/día) para proteínas solubles; rápido (≈1 m/día) en vesículas sobre microtúbulos (kinesina/dineína).</li>
+              <li>Direcciones: anterógrado (soma→terminal) y retrógrado (terminal→soma).</li>
+              <li>Sinapsis: cara presináptica (terminal) y postsináptica (dendrita/soma); hendidura sináptica; liberación de NT y transmisión.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="T2.pdf#page=28&zoom=140" type="application/pdf"></object>
+            <figcaption>Tema 2: Transporte axonal y arquitectura sináptica.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Tema 2 · Dendritas y clasificación avanzada" id="19">
+        <h2>Tema 2 — Dendritas y clasificación de neuronas</h2>
+        <div class="grid cols-2">
+          <div>
+            <ul>
+              <li>Dendritas: receptores para NT; espinas dendríticas; complejidad del árbol refleja conectividad.</li>
+              <li>Clasificación por neuritas: unipolar, bipolar, pseudounipolar, multipolar.</li>
+              <li>Por arborización: estelares, piramidales, Purkinje, etc.; por espinas: espinosas vs aspinosas.</li>
+              <li>Por conexiones: sensoriales, motoras, interneuronas; por axón: Golgi I (proyección) / Golgi II (circuitos locales).</li>
+              <li>Por efecto postsináptico: excitadoras vs inhibitorias.</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="T2.pdf#page=33&zoom=140" type="application/pdf"></object>
+            <figcaption>Tema 2: Repertorio de tipos neuronales.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Tema 2 · Glía y otras células" id="20">
+        <h2>Tema 2 — Glía ampliada y otras células</h2>
+        <div class="grid cols-2">
+          <div>
+            <ul>
+              <li>Astrocitos: homeostasis iónica, recaptación NT, soporte, regulación sináptica y acoplamiento neurovascular.</li>
+              <li>Oligodendrocitos vs Schwann: mielinización en SNC vs SNP; nódulos de Ranvier; regeneración periférica.</li>
+              <li>Microglía: inmunidad residente; fagocitosis; citoquinas.</li>
+              <li>Otras: ependimarias (revestimiento ventricular; LCR), glía radial (desarrollo/migración).</li>
+            </ul>
+          </div>
+          <figure>
+            <object class="pdf-embed" data="T2.pdf#page=40&zoom=140" type="application/pdf"></object>
+            <figcaption>Tema 2: Glía mielinizante y células de soporte.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Bibliografía" id="21">
+        <h2>Bibliografía y créditos</h2>
+        <ul>
+          <li>Megías M., Molist P., Pombal M.A. (2018). Atlas de Histología Vegetal y Animal — Univ. de Vigo. CC BY-NC-SA.</li>
+          <li>Adaptado de Material UOC Psicobiología — Morfología del SN y Neuroglía.</li>
+          <li>Tema 2: Estructura del SN — Fisiología I (CEU). Bear MF et al. (2016); Carlson NR (2014); Redolar D (2010); Netter FH (2010).</li>
+        </ul>
+        <p class="small">Uso docente no comercial. Se han integrado contenidos y figuras incrustadas desde los PDFs locales.</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Esquema interactivo tipo "árbol de habilidades" -->
+  <section id="map" class="deck skillmap">
+    <h2>Esquema interactivo del tema (árbol)</h2>
+    <div class="map-viewport">
+      <button class="map-back" title="Volver" aria-label="Volver">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="map-space">
+        <svg class="connector" width="1600" height="1000" viewBox="0 0 1600 1000">
+          <defs>
+            <linearGradient id="glow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+          <!-- Conectores principales -->
+          <path d="M820 120 C 650 180, 460 220, 300 260"/>
+          <path d="M820 120 C 900 200, 980 240, 1120 260"/>
+          <path d="M820 120 C 800 200, 740 240, 680 300"/>
+          <!-- Subramas Neuronas -->
+          <path d="M300 260 C 220 360, 140 430, 100 500"/>
+          <path d="M300 260 C 260 380, 260 450, 260 520"/>
+          <path d="M300 260 C 260 420, 200 580, 160 660"/>
+          <!-- Subramas Glía -->
+          <path d="M680 300 C 620 380, 580 460, 560 520"/>
+          <path d="M680 300 C 700 380, 700 460, 700 560"/>
+          <path d="M680 300 C 740 360, 820 440, 820 520"/>
+          <!-- Subramas Anatomía -->
+          <path d="M1120 260 C 1120 360, 1160 420, 1160 480"/>
+          <path d="M1120 260 C 1080 360, 1020 480, 1000 560"/>
+          <path d="M1120 260 C 1180 360, 1280 480, 1280 560"/>
+        </svg>
+        <div class="map-canvas">
+        <!-- Nodo raíz -->
+        <div class="node" style="left:700px; top:60px; width:260px">
+          <div class="title">Sistema Nervioso</div>
+          <div class="content">
+            <ul>
+              <li>Vista global de Neuronas, Glía y organización anatómica.</li>
+              <li>Explora ramas para detalles y conceptos clave.</li>
+            </ul>
+          </div>
+        </div>
+        <!-- Rama: Neuronas -->
+        <div class="node" style="left:220px; top:240px">
+          <div class="title">Neuronas</div>
+          <div class="content">
+            <ul>
+              <li>Morfología: soma, dendritas, axón.</li>
+              <li>Tipos: uni/bi/multipolares; proyección vs locales.</li>
+              <li>Sinapsis: químicas (I/II) y eléctricas.</li>
+              <li>Plasticidad: LTP/LTD.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="node" style="left:60px; top:480px">
+          <div class="title">Morfología neuronal</div>
+          <div class="content">
+            <ul>
+              <li>Soma: orgánulos y síntesis.</li>
+              <li>Dendritas: espinas y árbol.</li>
+              <li>Axón: cono axónico, transporte.</li>
+            </ul>
+            <a class="small" href="#2">Ir a detalle →</a>
+          </div>
+        </div>
+        <div class="node" style="left:240px; top:520px">
+          <div class="title">Tipos neuronales</div>
+          <div class="content">
+            <ul>
+              <li>Función: excit./inhib., proyección/local.</li>
+              <li>Conexiones y dianas.</li>
+              <li>NT: Glu, GABA, ACh, DA, etc.</li>
+            </ul>
+            <a class="small" href="#3">Ir a detalle →</a>
+          </div>
+        </div>
+        <div class="node" style="left:120px; top:660px">
+          <div class="title">Sinapsis y plasticidad</div>
+          <div class="content">
+            <ul>
+              <li>Tipo I/II; axo-espinosa/somática…</li>
+              <li>LTP/LTD; memoria y aprendizaje.</li>
+            </ul>
+            <a class="small" href="#4">Ir a sinapsis →</a>
+          </div>
+        </div>
+        <!-- Rama: Glía -->
+        <div class="node" style="left:640px; top:280px">
+          <div class="title">Glía</div>
+          <div class="content">
+            <ul>
+              <li>Astrocitos, Microglía, Oligodendrocitos.</li>
+              <li>Schwann (SNP); mielinización.</li>
+            </ul>
+            <a class="small" href="#10">Ir a glía →</a>
+          </div>
+        </div>
+        <div class="node" style="left:520px; top:520px">
+          <div class="title">Astrocitos</div>
+          <div class="content">
+            <ul>
+              <li>Soporte, K+, NT, gliosis.</li>
+              <li>Pies perivasculares.</li>
+            </ul>
+            <a class="small" href="#11">Detalle →</a>
+          </div>
+        </div>
+        <div class="node" style="left:660px; top:560px">
+          <div class="title">Microglía</div>
+          <div class="content">
+            <ul>
+              <li>Inmunidad, fagocitosis.</li>
+              <li>Inflamación tras lesión.</li>
+            </ul>
+            <a class="small" href="#12">Detalle →</a>
+          </div>
+        </div>
+        <div class="node" style="left:800px; top:520px">
+          <div class="title">Oligodendro/Schwann</div>
+          <div class="content">
+            <ul>
+              <li>SNC vs SNP; nódulos de Ranvier.</li>
+              <li>EM y regeneración periférica.</li>
+            </ul>
+            <a class="small" href="#13">Detalle →</a>
+          </div>
+        </div>
+        <!-- Rama: Anatomía -->
+        <div class="node" style="left:1060px; top:240px">
+          <div class="title">Anatomía SN</div>
+          <div class="content">
+            <ul>
+              <li>SNC/SNP; somático y autónomo.</li>
+              <li>Craneales (12) y espinales (31).</li>
+            </ul>
+            <a class="small" href="#14">Ir a bases →</a>
+          </div>
+        </div>
+        <div class="node" style="left:1120px; top:480px">
+          <div class="title">SNC / SNP</div>
+          <div class="content">
+            <ul>
+              <li>Encéfalo y médula; nervios y ganglios.</li>
+              <li>Conexión órganos ↔ SNC.</li>
+            </ul>
+            <a class="small" href="#14">Detalle →</a>
+          </div>
+        </div>
+        <div class="node" style="left:960px; top:560px">
+          <div class="title">Referencias anatómicas</div>
+          <div class="content">
+            <ul>
+              <li>Rostral/caudal; dorsal/ventral.</li>
+              <li>Sagital/coronal/horizontal.</li>
+            </ul>
+            <a class="small" href="#15">Detalle →</a>
+          </div>
+        </div>
+        <div class="node" style="left:1240px; top:560px">
+          <div class="title">Citoesqueleto/Axón/Dendritas</div>
+          <div class="content">
+            <ul>
+              <li>Microtúbulos, neurofilamentos, actina.</li>
+              <li>Transporte axonal y sinapsis.</li>
+            </ul>
+            <a class="small" href="#16">Detalle →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="deck controls">
+      <button id="prev" aria-label="Anterior">⟵ Anterior</button>
+      <button id="next" aria-label="Siguiente">Siguiente ⟶</button>
+      <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+      <div class="small">Atajos: <span class="kbd">←</span> <span class="kbd">→</span> · Ir a: #n (p. ej., <span class="kbd">#8</span>)</div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      let i = 0;
+      const bar = document.getElementById('bar');
+      const show = n => {
+        i = Math.max(0, Math.min(n, slides.length - 1));
+        slides.forEach((s,idx)=>{ s.classList.toggle('active', idx===i); if(idx!==i) s.classList.remove('enter'); });
+        const s = slides[i];
+        void s.offsetWidth; s.classList.add('enter');
+        bar.style.width = ((i+1)/slides.length*100).toFixed(1)+'%';
+        const t = s.getAttribute('data-title'); if(t) document.title = t + ' | Neuronas, Glía y SN';
+        history.replaceState(null, '', '#'+i);
+        // Asegurar vista desde arriba al abrir una sección
+        window.scrollTo(0,0);
+      };
+      const fromHash = () => {
+        const h = location.hash.replace('#','');
+        const n = parseInt(h,10);
+        if(!isNaN(n)) show(n);
+      };
+      document.getElementById('prev').addEventListener('click', ()=> show(i-1));
+      document.getElementById('next').addEventListener('click', ()=> show(i+1));
+      document.addEventListener('keydown', e=>{
+        if(e.key==='ArrowRight' || e.key==='PageDown') show(i+1);
+        if(e.key==='ArrowLeft'  || e.key==='PageUp')   show(i-1);
+        if(e.key==='Home') show(0);
+        if(e.key==='End')  show(slides.length-1);
+      });
+      window.addEventListener('hashchange', fromHash);
+      fromHash();
+      show(i);
+
+      // Renderizado opcional de páginas PDF en <canvas> si PDF.js está disponible
+      try {
+        if (window['pdfjsLib']) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.js';
+          const canvases = Array.from(document.querySelectorAll('canvas.pdf-page'));
+          canvases.forEach(async (cv)=>{
+            const src = cv.getAttribute('data-src');
+            const pageNum = parseInt(cv.getAttribute('data-page')||'1',10);
+            if (!src || isNaN(pageNum)) return;
+            try {
+              const pdf = await pdfjsLib.getDocument(src).promise;
+              const page = await pdf.getPage(Math.min(Math.max(1,pageNum), pdf.numPages));
+              const viewport = page.getViewport({ scale: 1.4 });
+              const ctx = cv.getContext('2d');
+              cv.width = viewport.width; cv.height = viewport.height;
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              // Si se renderiza bien, oculta el <object> hermano (fallback)
+              const obj = cv.parentElement?.querySelector('object.pdf-embed');
+              if (obj) obj.style.display = 'none';
+            } catch(e) { /* fallback a <object> */ }
+          });
+        }
+      } catch(_) { /* sin PDF.js, se verá <object> */ }
+    })();
+
+    // Interacción del mapa: botón volver y paneo con el cursor (centra respecto al cursor)
+    (function(){
+      const viewport = document.querySelector('#map .map-viewport');
+      const space = document.querySelector('#map .map-space');
+      const backBtn = document.querySelector('#map .map-back');
+      if(!viewport || !space) return;
+
+      // Back behavior
+      if (backBtn) backBtn.addEventListener('click', (e)=>{
+        e.preventDefault();
+        if (history.length > 1) history.back(); else location.hash = '#0';
+      });
+
+      // Center initial view roughly on root node
+      const centerOn = (x,y)=>{
+        const vw = viewport.clientWidth, vh = viewport.clientHeight;
+        const maxX = Math.max(0, space.scrollWidth - vw);
+        const maxY = Math.max(0, space.scrollHeight - vh);
+        viewport.scrollLeft = Math.min(Math.max(0, x - vw/2), maxX);
+        viewport.scrollTop  = Math.min(Math.max(0, y - vh/2), maxY);
+      };
+      // Root approx position
+      centerOn(820, 120);
+
+      // Smooth follow to cursor position
+      let targetL = viewport.scrollLeft, targetT = viewport.scrollTop;
+      const tick = ()=>{
+        const k = 0.12; // easing factor
+        viewport.scrollLeft += (targetL - viewport.scrollLeft) * k;
+        viewport.scrollTop  += (targetT - viewport.scrollTop) * k;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+
+      const clamp = (v,min,max)=> Math.min(Math.max(v,min),max);
+      viewport.addEventListener('mousemove', (e)=>{
+        const rect = viewport.getBoundingClientRect();
+        const rx = (e.clientX - rect.left) / rect.width;  // 0..1
+        const ry = (e.clientY - rect.top)  / rect.height; // 0..1
+        const contentW = space.scrollWidth, contentH = space.scrollHeight;
+        const px = rx * contentW; const py = ry * contentH;
+        const maxL = Math.max(0, contentW - rect.width);
+        const maxT = Math.max(0, contentH - rect.height);
+        targetL = clamp(px - rect.width/2, 0, maxL);
+        targetT = clamp(py - rect.height/2, 0, maxT);
+      });
+
+      // On resize, keep view roughly centered
+      window.addEventListener('resize', ()=> centerOn(viewport.scrollLeft + viewport.clientWidth/2,
+                                                     viewport.scrollTop + viewport.clientHeight/2));
+    })();
+  </script>
+</body>
+</html>
